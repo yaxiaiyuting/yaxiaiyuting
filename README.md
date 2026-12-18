@@ -1,9 +1,10 @@
 ### 呀小ii · yaxiaiyuting
 
-写 Android 音乐播放器，也折腾 Linux 桌面上跑 Android 的那点事。
+写 Android 音乐播放器，也折腾 Linux 内核和 Exynos 老设备。
 
 - 🎵 **Arris** —— 开源（GPLv3）Android 音乐播放器：网易云 / QQ / B站 三音源、双语逐字歌词、离线缓存、听歌识曲、一起听 · 主线 `4.1.14-gpl` / LTS `3.7.38-gpl`
-- 🐧 **Droidloom 贡献者** —— 在 NVIDIA + KWin 上跑 Android 的 presenter，负责真机验证与输入/窗口问题定位（#23 / #24 / #38）
+- 🐧 **Linux 主线补丁（Exynos）** —— 把 Samsung Galaxy S6（Exynos 7420）移植到主线内核，顺手把遇到的通用问题提给上游：pinctrl / exynos-iommu / PCIe DWC / UFS 等
+- 🦙 **llama.cpp** —— [PrismML-Eng/llama.cpp #501](https://github.com/PrismML-Eng/llama.cpp/pull/501)（已合入）：`cuda: don't skip GET_ROWS when the GDN state cache may be reused`
 - 🗂 **开发看板**：[Arris 路线图](https://github.com/users/yaxiaiyuting/projects/1)
 
 ---
@@ -22,19 +23,28 @@
 - 下载：[GitHub Releases](https://github.com/yaxiaiyuting/Arris/releases) · [官网](https://arris.de5.net) · [Gitee 镜像](https://gitee.com/yaxiaiyuting/arris)
 - 做过的事：歌单详情长按多选、离线 URL 可播状态、点击反馈不排队、生日祝福视觉重构、后台播放保护引导（按 OEM 自动跳转）、播放卡顿服务侧自愈、取链地址族回退与流级重试、库页表头随拖动收起与单曲搜索、艺人页单曲按 id 取全、上游夹具一致性测试
 
-## Droidloom 贡献者
+## Linux 主线补丁 · Exynos
 
-[Droidloom](https://github.com/denialwm/droidloom) 是把 Android 跑在 Linux 桌面（Denial / KWin + NVIDIA）上的方案。
-我在 NVIDIA 独显 + KWin 的机器上做真机验证，把踩到的坑整理成可复现的问题与补丁草案：
+[galaxy-s6-mainline](https://github.com/yaxiaiyuting/galaxy-s6-mainline) —— 把 Samsung Galaxy S6（SM-G9209 / Exynos 7420）从 Android 移植到 Linux 主线。
+移植过程中撞到的**通用内核问题**整理成补丁，按子系统提交给上游：
 
-| Issue | 问题 | 结果 |
+| 补丁 | 子系统 | 状态 |
 |---|---|---|
-| [#23](https://github.com/denialwm/droidloom/issues/23) | 窗口没有标题栏、无法拖动（`WindowDecorations::None`） | 上游 `166b5b89` 修复 |
-| [#24](https://github.com/denialwm/droidloom/issues/24) | 滚轮与触控板完全无法滚动（轴事件被丢、合成拖拽零时长、触控板 `axis_source=finger`） | 上游 `7eae524f` 用 wire ABI 8 原生 `ACTION_SCROLL` 修复 |
-| [#38](https://github.com/denialwm/droidloom/issues/38) | Android 弹窗之后宿主全场轴事件失效（疑似 pointer grab 未释放） | 进行中 |
+| `pinctrl: samsung: exynos: populate muxed EINT banks before registering handler` | pinctrl | 已发 v1，评审中 |
+| `iommu/exynos: clean up runtime PM and dma_dev on probe error` | iommu | 已发 v1，评审中 |
+| `PCI: dwc: Do not treat all-ones read as enabled iATU` | PCIe DWC | 已发 v3（`Reviewed-by: Priyank Rathod`） |
+| `scsi: ufs: exynos: Fix APB clock divider calculation` | UFS | 已整理，待发 |
+| `scsi: ufs: core: Clear clki->enabled on clock enable rollback` | UFS | 已整理，待发 |
+| `drm/exynos: Remove conflicting framebuffers before register` | DRM | 已整理，待发 |
 
-> 说明：这些 issue 里我给的是定位、复现步骤和补丁草案，最终实现由上游作者完成并合入主线。
+> 只提交与板子无关、上游确实存在的通用问题；板级 DTS、树外驱动和自用调试代码留在移植仓库里。
+
+## llama.cpp
+
+| 仓库 | PR | 内容 |
+|---|---|---|
+| [PrismML-Eng/llama.cpp](https://github.com/PrismML-Eng/llama.cpp) | [#501](https://github.com/PrismML-Eng/llama.cpp/pull/501) ✅ 已合入（2026-12-08） | `cuda: don't skip GET_ROWS when the GDN state cache may be reused` —— 跳过 `GET_ROWS` 后 GDN 状态缓存可能被 `ggml-alloc` 复用给后续节点；补上对 `cache` 的重叠检查 |
 
 ---
 
-<sub>Kotlin / Jetpack Compose / Media3 · Rust / Wayland · 一点 GPLv3 的坚持</sub>
+<sub>Kotlin / Jetpack Compose / Media3 · Rust / CUDA · Linux 内核（Exynos）· 一点 GPLv3 的坚持</sub>
